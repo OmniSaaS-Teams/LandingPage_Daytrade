@@ -10,16 +10,19 @@ import { once } from "node:events";
 import { setTimeout } from "node:timers/promises";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
+import { hashPassword } from "../src/lib/passwords.ts";
 
-test("production startup migrates SQLite and processes every public form with authenticated admin access", { skip: !existsSync(".next/standalone/server.js"), timeout: 45000 }, async () => {
+test("production startup serves public forms, admin and the commercial agenda", { skip: !existsSync(".next/standalone/server.js"), timeout: 45000 }, async t => {
   const directory = await mkdtemp(join(tmpdir(), "daytrade-startup-"));
   const portProbe = createServer();
   portProbe.listen(0, "127.0.0.1");
   await once(portProbe, "listening");
   const port = portProbe.address().port;
   await new Promise(resolve => portProbe.close(resolve));
+  const agendaEmail = "comercial@startup.test";
+  const agendaPassword = randomBytes(18).toString("hex");
   const child = spawn(process.execPath, ["scripts/start.mjs"], {
-    env: { ...process.env, NODE_ENV: "production", PORT: String(port), HOSTNAME: "127.0.0.1", DATABASE_FILE: join(directory, "site.sqlite"), UPLOAD_DIR: join(directory, "private"), N8N_LEAD_WEBHOOK_URL: "", N8N_INVESTOR_WEBHOOK_URL: "", N8N_CAREER_WEBHOOK_URL: "", N8N_PARTNER_WEBHOOK_URL: "", N8N_CONTACT_WEBHOOK_URL: "", INSTAGRAM_ACCESS_TOKEN: "", ANALYTICS_TRUST_PROXY: "true" },
+    env: { ...process.env, NODE_ENV: "production", PORT: String(port), HOSTNAME: "127.0.0.1", DATABASE_FILE: join(directory, "site.sqlite"), UPLOAD_DIR: join(directory, "private"), N8N_LEAD_WEBHOOK_URL: "", N8N_INVESTOR_WEBHOOK_URL: "", N8N_CAREER_WEBHOOK_URL: "", N8N_PARTNER_WEBHOOK_URL: "", N8N_CONTACT_WEBHOOK_URL: "", INSTAGRAM_ACCESS_TOKEN: "", ANALYTICS_TRUST_PROXY: "true", AGENDA_EMAIL: agendaEmail, AGENDA_PASSWORD_HASH: await hashPassword(agendaPassword) },
     stdio: ["ignore", "pipe", "pipe", "ipc"],
   });
   let logs = "";
@@ -143,6 +146,64 @@ test("production startup migrates SQLite and processes every public form with au
     } finally { sqlite.close(); }
     const privateFile = await fetch(`${base}/api/admin/curriculos/00000000-0000-0000-0000-000000000000`);
     assert.equal(privateFile.status,401);
+
+    await t.test("agenda requires its own session for calendar selection and revokes it on logout", async () => {
+      const agenda = `${base}/agenda`;
+      const formAction = (html, label) => {
+        const forms = [...html.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)];
+        const action = forms.find(([form]) => form.includes(label))?.[0].match(/name="(\$ACTION_ID_[a-f0-9]+)"/)?.[1];
+        assert.ok(action, `Missing agenda form for ${label}`);
+        return action;
+      };
+      const submit = (action, fields = {}, cookie = "") => {
+        const body = new FormData();
+        body.set(action, "");
+        for (const [name, value] of Object.entries(fields)) body.set(name, value);
+        return fetch(agenda, { method: "POST", body, headers: { Origin: base, Cookie: cookie }, redirect: "manual" });
+      };
+
+      const anonymous = await fetch(agenda);
+      assert.equal(anonymous.headers.get("cache-control"), "private, no-store");
+      assert.equal(anonymous.headers.get("x-robots-tag"), "noindex, nofollow");
+      const loginHtml = await anonymous.text();
+      assert.doesNotMatch(loginHtml, /name="closer"|calendar\.app\.google/);
+      const login = formAction(loginHtml, 'name="password"');
+
+      const incorrect = await submit(login, { email: agendaEmail, password: "incorrect" });
+      assert.equal(incorrect.status, 303);
+      assert.equal(incorrect.headers.get("location"), "/agenda?erro=credenciais");
+      assert.equal(incorrect.headers.has("set-cookie"), false);
+
+      const signedIn = await submit(login, { email: agendaEmail, password: agendaPassword });
+      assert.equal(signedIn.status, 303);
+      assert.equal(signedIn.headers.get("location"), "/agenda");
+      const setCookie = signedIn.headers.get("set-cookie");
+      assert.match(setCookie, /^daytrade_agenda=[a-f0-9]{64};/);
+      assert.match(setCookie, /Path=\/agenda/);
+      assert.match(setCookie, /HttpOnly/);
+      assert.match(setCookie, /Secure/);
+      const cookie = setCookie.split(";")[0];
+      const authorized = await fetch(agenda, { headers: { Cookie: cookie } });
+      const agendaHtml = await authorized.text();
+      assert.match(agendaHtml, /<option value="renata">Renata<\/option>/);
+      assert.doesNotMatch(agendaHtml, /name="password"|calendar\.app\.google/);
+      const openCalendar = formAction(agendaHtml, 'name="closer"');
+      const logout = formAction(agendaHtml, "Sair");
+      const noSession = await submit(openCalendar, { closer: "renata" });
+      assert.equal(noSession.headers.get("location"), "/agenda?erro=sessao");
+      const unknownCloser = await submit(openCalendar, { closer: "unknown" }, cookie);
+      assert.equal(unknownCloser.headers.get("location"), "/agenda?erro=closer");
+      const calendar = await submit(openCalendar, { closer: "renata" }, cookie);
+      assert.equal(calendar.status, 303);
+      assert.equal(calendar.headers.get("location"), "https://calendar.app.google/4NtEPK1BjrxzGbi79");
+
+      const signedOut = await submit(logout, {}, cookie);
+      assert.equal(signedOut.headers.get("location"), "/agenda");
+      assert.match(signedOut.headers.get("set-cookie"), /Max-Age=0/);
+      const revoked = await submit(openCalendar, { closer: "renata" }, cookie);
+      assert.equal(revoked.headers.get("location"), "/agenda?erro=sessao");
+      assert.doesNotMatch(logs, /Route "\/agenda": Next\.js encountered/);
+    });
   } finally {
     if (child.connected) child.send("daytrade:stop");
     else child.kill("SIGTERM");

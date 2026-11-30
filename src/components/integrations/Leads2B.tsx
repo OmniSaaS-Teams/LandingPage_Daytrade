@@ -13,10 +13,11 @@ const l2bConfig = {
 
 export function Leads2B() {
   const pathname = usePathname();
+  const privatePage = pathname.startsWith("/admin") || pathname === "/agenda";
   const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
-    if (pathname.startsWith("/admin")) return;
+    if (privatePage) return;
 
     const mediaQuery = window.matchMedia(desktopMediaQuery);
     const syncViewport = () => {
@@ -28,9 +29,9 @@ export function Leads2B() {
     mediaQuery.addEventListener("change", syncViewport);
 
     return () => mediaQuery.removeEventListener("change", syncViewport);
-  }, [pathname]);
+  }, [privatePage]);
 
-  if (!isDesktop || pathname.startsWith("/admin")) {
+  if (!isDesktop || privatePage) {
     return null;
   }
 

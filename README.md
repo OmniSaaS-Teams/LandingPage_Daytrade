@@ -5,6 +5,7 @@ Site institucional, APIs, painel administrativo e blog no mesmo projeto Next.js.
 ## Recursos
 
 - `/admin`: painel com login, resumo dos cadastros, filtros e status de atendimento.
+- `/agenda`: login da equipe comercial, seleção do closer e reserva no Google Agenda.
 - Cadastros de clientes, investidores, parceiros, WhatsApp e carreira salvos no SQLite.
 - Currículos em armazenamento privado, com download autenticado e limite de 5 MB.
 - Blog com categorias, capas existentes, editor de texto, rascunhos e publicação.
@@ -35,6 +36,42 @@ juntos. Os currículos ficam em `data/private`. Para produção sem Docker, exec
 
 Crie o usuário com `npm run admin:user`, fornecendo `ADMIN_EMAIL` e
 `ADMIN_PASSWORD` temporariamente no ambiente do processo. Não coloque senhas no Git.
+
+## Agenda comercial
+
+Acesse `/agenda` diretamente. O login usa uma conta compartilhada da equipe,
+configurada com `AGENDA_EMAIL` e `AGENDA_PASSWORD_HASH` no `.env.local` em
+desenvolvimento ou no `.env` do Compose. Gere o hash da senha com Node 24,
+a partir da raiz do repositório.
+
+No PowerShell 7:
+
+```powershell
+$env:AGENDA_PASSWORD = Read-Host 'Senha da agenda' -MaskInput
+try {
+  node --input-type=module -e 'import { hashPassword } from "./src/lib/passwords.ts"; console.log(await hashPassword(process.env.AGENDA_PASSWORD));'
+} finally {
+  Remove-Item Env:AGENDA_PASSWORD
+}
+```
+
+No Bash:
+
+```sh
+read -r -s -p 'Senha da agenda: ' AGENDA_PASSWORD
+printf '\n'
+AGENDA_PASSWORD="$AGENDA_PASSWORD" node --input-type=module -e 'import { hashPassword } from "./src/lib/passwords.ts"; console.log(await hashPassword(process.env.AGENDA_PASSWORD));'
+unset AGENDA_PASSWORD
+```
+
+Copie o hash gerado para `AGENDA_PASSWORD_HASH` e reinicie a aplicação.
+Trocar o e-mail ou o hash invalida as sessões existentes. Cada sessão dura até
+oito horas e pode ser encerrada pelo botão **Sair**.
+
+O fluxo do n8n foi reproduzido na página. Depois de entrar, selecione a Renata e
+clique em **Consultar horários**. A disponibilidade e a reserva com os dados do
+lead ficam no Google Agenda. Para cadastrar outros closers, adicione o nome e o
+link da página de agendamento em `src/app/agenda/closers.ts`.
 
 ## Formulários e confirmação
 

@@ -12,6 +12,7 @@ while (!stopping) {
   try {
     if (Date.now() > cleanupAt) {
       await db.query("DELETE FROM admin_sessions WHERE expires_at<strftime('%Y-%m-%dT%H:%M:%fZ','now')");
+      await db.query("DELETE FROM agenda_sessions WHERE expires_at<=$1", [Date.now()]);
       await db.query("DELETE FROM rate_limits WHERE reset_at<strftime('%Y-%m-%dT%H:%M:%fZ','now')");
       await prunePageViews();
       cleanupAt = Date.now() + 3600000;

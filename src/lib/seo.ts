@@ -33,8 +33,8 @@ export const publicPages = {
     description: "Conheça a política de investimento da Daytrade Invest, a alocação de recursos, os controles de risco e as garantias para investidores.",
   },
   "/setores": {
-    title: "Crédito por setor | Daytrade Invest",
-    description: "Conheça as soluções financeiras da Daytrade para o agronegócio, a indústria e a construção em um só lugar.",
+    title: "Condomínios, Indústria e Construtora | Daytrade Invest",
+    description: "Conheça as soluções financeiras da Daytrade para condomínios, indústrias e construtoras.",
   },
   "/parceiro-indicador": {
     title: "Parceiro indicador | Daytrade Invest",

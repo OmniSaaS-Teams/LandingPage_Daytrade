@@ -19,7 +19,7 @@
   position: absolute;
   inset: 0;
   content: "";
-  background: linear-gradient(to bottom, rgb(8 8 61 / 20%), rgb(8 8 61 / 48%));
+  background: linear-gradient(to bottom, rgb(8 8 61 / 20%), rgb(8 8 61 / 65%));
 }
 
 .backgroundImage {
@@ -421,8 +421,8 @@
   .backgroundMedia::after {
     background: linear-gradient(
       to right,
-      rgb(8 8 61 / 55%) 0%,
-      rgb(8 8 61 / 36%) 38%,
+      rgb(8 8 61 / 85%) 0%,
+      rgb(8 8 61 / 60%) 38%,
       rgb(8 8 61 / 18%) 72%
     );
   }

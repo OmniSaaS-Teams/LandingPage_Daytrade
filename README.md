@@ -12,6 +12,7 @@ Site institucional, APIs, painel administrativo e blog no mesmo projeto Next.js.
 - Integração n8n por fila persistente, com até cinco tentativas e revisão pelo painel.
 - `/admin/instagram`: configuração do usuário e token protegido, com sincronização automática da home.
 - `/admin/acessos`: visualizações das páginas públicas, IPs distintos e acessos por IP e por página.
+- `/admin/dados`: consulta de cadastros com indicadores, filtros e exportação em CSV.
 - Docker Compose com um único serviço para aplicação, SQLite e worker na mesma VPS.
 
 ## Publicação
@@ -36,6 +37,46 @@ juntos. Os currículos ficam em `data/private`. Para produção sem Docker, exec
 
 Crie o usuário com `npm run admin:user`, fornecendo `ADMIN_EMAIL` e
 `ADMIN_PASSWORD` temporariamente no ambiente do processo. Não coloque senhas no Git.
+
+## Consulta de dados no Admin
+
+Com `ADMIN_REPORT_DATABASE_URL` e `ADMIN_REPORT_SCHEMA=extratos_bancarios`,
+selecione uma empresa para ver seus extratos, o saldo de cada extrato e as
+movimentações vinculadas. A conta configurada precisa de permissão de leitura
+em `extratos`, `movimentacoes` e `extrato_movimentacoes`.
+A coluna **Checada** salva a conferência de cada movimentação no SQLite da aplicação.
+
+Com `ADMIN_REPORT_SCHEMA` vazio, o painel usa a consulta de cadastros descrita abaixo.
+
+Em **Admin → Consulta de dados**, use os filtros de formulário, status e período
+e busque por nome, e-mail ou telefone. O período usa o horário de Brasília e inclui
+o último dia selecionado. **Baixar CSV** exporta todos os resultados da consulta,
+com datas em UTC e separador ponto e vírgula.
+
+O painel usa por padrão os cadastros do SQLite definido em `DATABASE_FILE`.
+Para consultar PostgreSQL, preencha estas variáveis em `.env.local` no
+desenvolvimento ou em `.env` no Docker Compose e reinicie a aplicação. No Compose,
+execute `docker compose up -d` para recriar o contêiner com o novo ambiente.
+
+```dotenv
+ADMIN_REPORT_DATABASE_URL=postgresql://usuario:senha@host:5432/banco?sslmode=verify-full
+ADMIN_REPORT_VIEW=public.admin_submissions
+```
+
+Use uma conta com permissão de leitura apenas na view de consulta. Configure a
+view no PostgreSQL com as colunas abaixo, usando aliases para adaptar os nomes
+que já existem no banco. Use nomes de schema e view em minúsculas.
+
+| Coluna | Tipo e conteúdo |
+| --- | --- |
+| `id` | `text`, identificador único e preenchido |
+| `kind` | `text`, com `lead`, `investor`, `career`, `contact` ou `partner` |
+| `status` | `text`, com `novo`, `em_atendimento`, `concluido` ou `arquivado` |
+| `created_at` | `timestamptz`, data e hora de criação preenchidas |
+| `name`, `email`, `phone` | `text`, dados de contato, com valores nulos permitidos |
+
+`ADMIN_REPORT_DATABASE_URL` configura somente a fonte da consulta. Os formulários
+e as sessões do Admin usam o SQLite da aplicação.
 
 ## Agenda comercial
 

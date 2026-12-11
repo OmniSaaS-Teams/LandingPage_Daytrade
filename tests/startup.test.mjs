@@ -22,7 +22,7 @@ test("production startup serves public forms, admin and the commercial agenda", 
   const agendaEmail = "comercial@startup.test";
   const agendaPassword = randomBytes(18).toString("hex");
   const child = spawn(process.execPath, ["scripts/start.mjs"], {
-    env: { ...process.env, NODE_ENV: "production", PORT: String(port), HOSTNAME: "127.0.0.1", DATABASE_FILE: join(directory, "site.sqlite"), UPLOAD_DIR: join(directory, "private"), N8N_LEAD_WEBHOOK_URL: "", N8N_INVESTOR_WEBHOOK_URL: "", N8N_CAREER_WEBHOOK_URL: "", N8N_PARTNER_WEBHOOK_URL: "", N8N_CONTACT_WEBHOOK_URL: "", INSTAGRAM_ACCESS_TOKEN: "", ANALYTICS_TRUST_PROXY: "true", AGENDA_EMAIL: agendaEmail, AGENDA_PASSWORD_HASH: await hashPassword(agendaPassword) },
+    env: { ...process.env, NODE_ENV: "production", PORT: String(port), HOSTNAME: "127.0.0.1", DATABASE_FILE: join(directory, "site.sqlite"), ADMIN_REPORT_DATABASE_URL: "", UPLOAD_DIR: join(directory, "private"), N8N_LEAD_WEBHOOK_URL: "", N8N_INVESTOR_WEBHOOK_URL: "", N8N_CAREER_WEBHOOK_URL: "", N8N_PARTNER_WEBHOOK_URL: "", N8N_CONTACT_WEBHOOK_URL: "", INSTAGRAM_ACCESS_TOKEN: "", ANALYTICS_TRUST_PROXY: "true", AGENDA_EMAIL: agendaEmail, AGENDA_PASSWORD_HASH: await hashPassword(agendaPassword) },
     stdio: ["ignore", "pipe", "pipe", "ipc"],
   });
   let logs = "";
@@ -104,6 +104,29 @@ test("production startup serves public forms, admin and the commercial agenda", 
       const admin = await fetch(`${base}/admin/contatos?tipo=partner`, { headers: { Cookie: `daytrade_admin=${token}` } });
       assert.equal(admin.status, 200);
       assert.match(await admin.text(), /Parceiro Indicador/);
+      const reportQuery = "tipo=partner&status=novo&busca=startup%40example.test";
+      const reportPath = `${base}/admin/dados?${reportQuery}`;
+      const exportPath = `${base}/api/admin/dados/exportar?${reportQuery}`;
+      const anonymousReport = await fetch(reportPath, { redirect: "manual" });
+      const anonymousReportHtml = await anonymousReport.text();
+      assert.match(anonymousReport.headers.get("location") ?? anonymousReportHtml, /admin\/login/);
+      assert.doesNotMatch(anonymousReportHtml, /<td>startup@example\.test<\/td>/);
+      assert.equal((await fetch(exportPath)).status, 401);
+      const adminHeaders = { Cookie: `daytrade_admin=${token}` };
+      const dataReport = await fetch(reportPath, { headers: adminHeaders });
+      assert.equal(dataReport.status, 200);
+      const reportHtml = await dataReport.text();
+      assert.match(reportHtml, /Cadastros no resultado<\/span><strong>1<\/strong>/);
+      assert.match(reportHtml, /<td>startup@example\.test<\/td>/);
+      const exported = await fetch(exportPath, { headers: adminHeaders });
+      assert.equal(exported.status, 200);
+      assert.equal(exported.headers.get("content-type"), "text/csv; charset=utf-8");
+      assert.equal(exported.headers.get("cache-control"), "private, no-store");
+      const csv = (await exported.text()).trimEnd().split("\r\n");
+      assert.equal(csv.length, 2);
+      assert.match(csv[1], /"startup@example\.test".*"Parceiro Indicador"/);
+      assert.equal((await fetch(`${exportPath}&inicio=2026-02-30`, { headers: adminHeaders })).status, 400);
+
       const anonymousAccess = await fetch(`${base}/admin/acessos`, { redirect: "manual" });
       const anonymousAccessHtml = await anonymousAccess.text();
       assert.match(anonymousAccess.headers.get("location") ?? anonymousAccessHtml, /admin\/login/);

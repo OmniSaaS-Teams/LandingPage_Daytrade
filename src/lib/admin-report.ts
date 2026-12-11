@@ -52,8 +52,9 @@ export function reportPostgres(connectionString: string) {
 }
 
 function reportSource(): { query: Query; from: string; like: string; name: string } {
+  const bankSchema = process.env.ADMIN_REPORT_SCHEMA?.trim();
   const connectionString = process.env.ADMIN_REPORT_DATABASE_URL?.trim();
-  if (!connectionString) {
+  if (bankSchema || !connectionString) {
     return {
       query: db.query,
       from: `(SELECT id,kind,status,created_at,

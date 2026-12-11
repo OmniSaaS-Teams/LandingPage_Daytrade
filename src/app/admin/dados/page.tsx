@@ -1,10 +1,9 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "../../../components/admin/AdminShell";
-import { BankReport } from "../../../components/admin/BankReport";
 import { dateLabel, kinds, statuses } from "../../../lib/admin-data.ts";
 import { readAdminReport, reportFilters, reportSearchParams } from "../../../lib/admin-report.ts";
-import { bankReportEnabled } from "../../../lib/admin-bank-report.ts";
 import { requireAdmin } from "../../../lib/auth.ts";
 import styles from "../admin.module.css";
 
@@ -14,9 +13,8 @@ const reportPath = "/admin/dados";
 async function DataReport({ searchParams }: PageProps<"/admin/dados">) {
   const admin = await requireAdmin();
   const params = await searchParams;
-  if (bankReportEnabled()) {
-    const company = typeof params.empresa === "string" ? params.empresa : "";
-    return <AdminShell email={admin.email}><BankReport company={company} /></AdminShell>;
+  if (typeof params.empresa === "string" && params.empresa) {
+    redirect(`/admin/extratos?${new URLSearchParams({ empresa: params.empresa })}`);
   }
   const requestedPage = typeof params.pagina === "string" ? Number(params.pagina) : 1;
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;

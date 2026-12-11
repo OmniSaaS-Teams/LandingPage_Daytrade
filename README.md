@@ -13,6 +13,7 @@ Site institucional, APIs, painel administrativo e blog no mesmo projeto Next.js.
 - `/admin/instagram`: configuração do usuário e token protegido, com sincronização automática da home.
 - `/admin/acessos`: visualizações das páginas públicas, IPs distintos e acessos por IP e por página.
 - `/admin/dados`: consulta de cadastros com indicadores, filtros e exportação em CSV.
+- `/admin/extratos`: extratos, saldos e movimentações bancárias por empresa.
 - Docker Compose com um único serviço para aplicação, SQLite e worker na mesma VPS.
 
 ## Publicação
@@ -40,21 +41,15 @@ Crie o usuário com `npm run admin:user`, fornecendo `ADMIN_EMAIL` e
 
 ## Consulta de dados no Admin
 
-Com `ADMIN_REPORT_DATABASE_URL` e `ADMIN_REPORT_SCHEMA=extratos_bancarios`,
-selecione uma empresa para ver seus extratos, o saldo de cada extrato e as
-movimentações vinculadas. A conta configurada precisa de permissão de leitura
-em `extratos`, `movimentacoes` e `extrato_movimentacoes`.
-A coluna **Checada** salva a conferência de cada movimentação no SQLite da aplicação.
-
-Com `ADMIN_REPORT_SCHEMA` vazio, o painel usa a consulta de cadastros descrita abaixo.
-
 Em **Admin → Consulta de dados**, use os filtros de formulário, status e período
 e busque por nome, e-mail ou telefone. O período usa o horário de Brasília e inclui
 o último dia selecionado. **Baixar CSV** exporta todos os resultados da consulta,
 com datas em UTC e separador ponto e vírgula.
 
-O painel usa por padrão os cadastros do SQLite definido em `DATABASE_FILE`.
-Para consultar PostgreSQL, preencha estas variáveis em `.env.local` no
+O painel usa os cadastros do SQLite definido em `DATABASE_FILE` por padrão e
+quando o esquema bancário de **Extratos** está configurado.
+Para consultar cadastros em uma view PostgreSQL, deixe `ADMIN_REPORT_SCHEMA`
+vazio e preencha estas variáveis em `.env.local` no
 desenvolvimento ou em `.env` no Docker Compose e reinicie a aplicação. No Compose,
 execute `docker compose up -d` para recriar o contêiner com o novo ambiente.
 
@@ -75,8 +70,16 @@ que já existem no banco. Use nomes de schema e view em minúsculas.
 | `created_at` | `timestamptz`, data e hora de criação preenchidas |
 | `name`, `email`, `phone` | `text`, dados de contato, com valores nulos permitidos |
 
-`ADMIN_REPORT_DATABASE_URL` configura somente a fonte da consulta. Os formulários
-e as sessões do Admin usam o SQLite da aplicação.
+## Extratos bancários no Admin
+
+Para habilitar **Admin → Extratos** (`/admin/extratos`), configure
+`ADMIN_REPORT_DATABASE_URL` e `ADMIN_REPORT_SCHEMA=extratos_bancarios` no ambiente
+da aplicação. A conta configurada precisa de permissão de leitura em `extratos`,
+`movimentacoes` e `extrato_movimentacoes`.
+
+Selecione uma empresa para consultar e imprimir seus extratos, os saldos e as
+movimentações vinculadas. A coluna **Checada** salva a conferência de cada
+movimentação no SQLite da aplicação.
 
 ## Agenda comercial
 

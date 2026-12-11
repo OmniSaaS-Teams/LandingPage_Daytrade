@@ -10,6 +10,7 @@ export function AdminShell({ children, email }: { children: React.ReactNode; ema
         <nav>
           <Link href="/admin">Visão geral</Link>
           <Link href="/admin/dados">Consulta de dados</Link>
+          <Link href="/admin/extratos">Extratos</Link>
           <Link href="/admin/acessos">Acessos</Link>
           <Link href="/admin/contatos">Contatos e currículos</Link>
           <Link href="/admin/blog">Blog</Link>

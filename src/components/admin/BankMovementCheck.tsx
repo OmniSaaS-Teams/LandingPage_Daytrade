@@ -1,7 +1,7 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
-import { saveMovementCheck } from "../../app/admin/dados/actions";
+import { saveMovementCheck } from "../../app/admin/extratos/actions";
 import styles from "../../app/admin/admin.module.css";
 
 export function BankMovementCheck({ id, label, checked }: { id: string; label: string; checked: boolean }) {

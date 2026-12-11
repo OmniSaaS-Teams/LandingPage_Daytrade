@@ -46,7 +46,7 @@ export async function BankReport({ company }: { company: string }) {
   return (
     <>
       <div className={styles.bankScreenOnly}>
-        <h1>Consulta de dados</h1>
+        <h1>Extratos</h1>
         {companies?.length ? (
           <div className={styles.bankReportToolbar}>
             <BankCompanySelect companies={companies} company={selected} />

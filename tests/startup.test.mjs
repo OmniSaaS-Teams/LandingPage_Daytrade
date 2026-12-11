@@ -22,7 +22,7 @@ test("production startup serves public forms, admin and the commercial agenda", 
   const agendaEmail = "comercial@startup.test";
   const agendaPassword = randomBytes(18).toString("hex");
   const child = spawn(process.execPath, ["scripts/start.mjs"], {
-    env: { ...process.env, NODE_ENV: "production", PORT: String(port), HOSTNAME: "127.0.0.1", DATABASE_FILE: join(directory, "site.sqlite"), ADMIN_REPORT_DATABASE_URL: "", UPLOAD_DIR: join(directory, "private"), N8N_LEAD_WEBHOOK_URL: "", N8N_INVESTOR_WEBHOOK_URL: "", N8N_CAREER_WEBHOOK_URL: "", N8N_PARTNER_WEBHOOK_URL: "", N8N_CONTACT_WEBHOOK_URL: "", INSTAGRAM_ACCESS_TOKEN: "", ANALYTICS_TRUST_PROXY: "true", AGENDA_EMAIL: agendaEmail, AGENDA_PASSWORD_HASH: await hashPassword(agendaPassword) },
+    env: { ...process.env, NODE_ENV: "production", PORT: String(port), HOSTNAME: "127.0.0.1", DATABASE_FILE: join(directory, "site.sqlite"), ADMIN_REPORT_DATABASE_URL: "postgresql://test@127.0.0.1:1/report", ADMIN_REPORT_SCHEMA: "extratos_bancarios", UPLOAD_DIR: join(directory, "private"), N8N_LEAD_WEBHOOK_URL: "", N8N_INVESTOR_WEBHOOK_URL: "", N8N_CAREER_WEBHOOK_URL: "", N8N_PARTNER_WEBHOOK_URL: "", N8N_CONTACT_WEBHOOK_URL: "", INSTAGRAM_ACCESS_TOKEN: "", ANALYTICS_TRUST_PROXY: "true", AGENDA_EMAIL: agendaEmail, AGENDA_PASSWORD_HASH: await hashPassword(agendaPassword) },
     stdio: ["ignore", "pipe", "pipe", "ipc"],
   });
   let logs = "";
@@ -118,6 +118,11 @@ test("production startup serves public forms, admin and the commercial agenda", 
       const reportHtml = await dataReport.text();
       assert.match(reportHtml, /Cadastros no resultado<\/span><strong>1<\/strong>/);
       assert.match(reportHtml, /<td>startup@example\.test<\/td>/);
+      assert.match(reportHtml, /href="\/admin\/extratos"/);
+      const anonymousBank = await fetch(`${base}/admin/extratos`, { redirect: "manual" });
+      assert.match(anonymousBank.headers.get("location") ?? await anonymousBank.text(), /admin\/login/);
+      const oldBankLink = await fetch(`${base}/admin/dados?empresa=Exemplo`, { headers: adminHeaders, redirect: "manual" });
+      assert.match(oldBankLink.headers.get("location") ?? await oldBankLink.text(), /\/admin\/extratos\?empresa=Exemplo/);
       const exported = await fetch(exportPath, { headers: adminHeaders });
       assert.equal(exported.status, 200);
       assert.equal(exported.headers.get("content-type"), "text/csv; charset=utf-8");

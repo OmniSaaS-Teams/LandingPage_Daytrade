@@ -16,7 +16,7 @@ export function BankCompanySelect({ companies, company }: { companies: string[];
         onChange={event => {
           const name = event.currentTarget.value;
           const query = name ? `?${new URLSearchParams({ empresa: name })}` : "";
-          router.replace(`/admin/dados${query}`, { scroll: false });
+          router.replace(`/admin/extratos${query}`, { scroll: false });
         }}
       >
         <option value="">Selecione uma empresa</option>

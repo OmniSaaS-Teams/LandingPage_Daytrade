@@ -1,10 +1,8 @@
 import { exportAdminReport, reportFilters } from "../../../../../lib/admin-report.ts";
-import { bankReportEnabled } from "../../../../../lib/admin-bank-report.ts";
 import { currentAdmin } from "../../../../../lib/auth.ts";
 
 export async function GET(request: Request) {
   if (!await currentAdmin()) return new Response("Acesso não autorizado.", { status: 401 });
-  if (bankReportEnabled()) return new Response(null, { status: 404 });
 
   const filters = reportFilters(new URL(request.url).searchParams);
   if (filters.periodError) return new Response("Informe um período válido.", { status: 400 });

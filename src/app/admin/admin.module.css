@@ -27,6 +27,7 @@
 .bankCompany { display: grid; gap: 8px; width: min(100%, 440px); font-size: 13px; font-weight: 600; }
 .bankCompany select { width: 100%; }
 .bankAmount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bankBalance { font-size: 16px; font-weight: 700; }
 .bankCredit { color: #166534; print-color-adjust: exact; }
 .bankDebit { color: #b91c1c; print-color-adjust: exact; }
 .bankCheck { width: 16px; height: 16px; margin: 0; accent-color: #08083d; cursor: pointer; }
@@ -96,4 +97,5 @@
   .bankMovementTable th:nth-child(3) { width: 30%; }
   .bankMovementTable th:nth-child(4) { width: 23%; }
   .bankStatement .bankAmount { white-space: normal; text-align: right; }
+  .bankStatement .bankBalance { font-size: 10.5pt; }
 }

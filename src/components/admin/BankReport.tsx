@@ -86,7 +86,7 @@ export async function BankReport({ company }: { company: string }) {
                       <td>{statement.arquivo || "—"}</td>
                       <td>{accountLabel(statement)}</td>
                       <td>{statement.importado_em ? dateLabel(statement.importado_em) : "—"}</td>
-                      <td className={styles.bankAmount}>{amountLabel(statement.saldo)}</td>
+                      <td className={`${styles.bankAmount} ${styles.bankBalance}`}>{amountLabel(statement.saldo)}</td>
                     </tr>
                   ))}
                   {!report.statements.length && <tr><td colSpan={4}>Nenhum extrato encontrado.</td></tr>}

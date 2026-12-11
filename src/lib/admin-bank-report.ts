@@ -11,6 +11,7 @@ type BankAccount = {
 type Statement = BankAccount & {
   id: string;
   arquivo: string | null;
+  razao_social_truncada: boolean | null;
   importado_em: Date | null;
   saldo: string | null;
 };
@@ -54,7 +55,7 @@ export async function readBankCompany(company: string) {
   const { pool, schema, key } = bankSource();
   const [statements, movements] = await Promise.all([
     pool.query<Statement>(
-      `SELECT id, arquivo, importado_em, instituicao, agencia, conta, saldo::text
+      `SELECT id, arquivo, razao_social_truncada, importado_em, instituicao, agencia, conta, saldo::text
        FROM ${schema}.extratos AS extrato
        WHERE ${companyName} = $1
        ORDER BY importado_em DESC NULLS LAST, id DESC`,
@@ -79,7 +80,19 @@ export async function readBankCompany(company: string) {
     [key, movements.rows.map(movement => movement.id)],
   );
   const checked = new Set(checks.rows.map(row => row.movement_id));
+  const prefix = company.replace(/(?:…|\.{3})$/, "").trim();
+  const fullNames = new Set<string>();
+  if (prefix) {
+    for (const statement of statements.rows) {
+      if (!statement.razao_social_truncada || !statement.arquivo) continue;
+      const filename = statement.arquivo.split(/[\\/]/).at(-1) ?? "";
+      const name = filename.match(/^(.+) - [\d.-]+\.pdf$/i)?.[1].trim();
+      if (name && !/(?:…|\.{3})$/.test(name) && name.length > prefix.length
+        && name.toUpperCase().startsWith(prefix.toUpperCase())) fullNames.add(name);
+    }
+  }
   return {
+    legalName: fullNames.size === 1 ? [...fullNames][0] : company,
     statements: statements.rows,
     movements: movements.rows.map(movement => ({ ...movement, checked: checked.has(movement.id) })),
   };

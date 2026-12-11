@@ -27,6 +27,8 @@
 .bankCompany { display: grid; gap: 8px; width: min(100%, 440px); font-size: 13px; font-weight: 600; }
 .bankCompany select { width: 100%; }
 .bankAmount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bankCredit { color: #166534; print-color-adjust: exact; }
+.bankDebit { color: #b91c1c; print-color-adjust: exact; }
 .bankCheck { width: 16px; height: 16px; margin: 0; accent-color: #08083d; cursor: pointer; }
 .bankCheck:disabled { cursor: wait; }
 .root .bankPrintButton {

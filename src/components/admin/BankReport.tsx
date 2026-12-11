@@ -22,6 +22,12 @@ function amountLabel(amount: string | null) {
   return brl.format(amount as `${number}`);
 }
 
+function movementAmountClass(amount: string | null) {
+  const value = amount === null ? 0 : Number(amount);
+  if (!Number.isFinite(value) || value === 0) return styles.bankAmount;
+  return `${styles.bankAmount} ${value > 0 ? styles.bankCredit : styles.bankDebit}`;
+}
+
 function reportUnavailable(error: unknown) {
   const code = error && typeof error === "object" && "code" in error && typeof error.code === "string"
     && /^[A-Z0-9_]{1,40}$/.test(error.code) ? error.code : "SEM_CODIGO";
@@ -57,7 +63,7 @@ export async function BankReport({ company }: { company: string }) {
         <article className={styles.bankStatement}>
           <header className={styles.bankPrintHeading}>
             <h1>Extrato bancário</h1>
-            <p><strong>{selected}</strong></p>
+            <p><strong>{report.legalName}</strong></p>
             {firstDate && lastDate && (
               <p>Movimentações de {firstDate}{firstDate !== lastDate && ` a ${lastDate}`}</p>
             )}
@@ -109,7 +115,7 @@ export async function BankReport({ company }: { company: string }) {
                       <td>{movement.transacao_id || "—"}</td>
                       <td>{movement.descricao || "—"}</td>
                       <td>{accountLabel(movement)}</td>
-                      <td className={styles.bankAmount}>{amountLabel(movement.valor)}</td>
+                      <td className={movementAmountClass(movement.valor)}>{amountLabel(movement.valor)}</td>
                       <td className={styles.bankScreenOnly}>
                         <BankMovementCheck id={movement.id} label={movement.transacao_id || movement.id} checked={movement.checked} />
                       </td>

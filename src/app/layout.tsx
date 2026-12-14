@@ -4,6 +4,7 @@ import { SpecialistContactModal } from "../components/contact/SpecialistContact"
 import { GoogleAnalytics } from "../components/integrations/GoogleAnalytics";
 import { Leads2B } from "../components/integrations/Leads2B";
 import { PageViewTracker } from "../components/integrations/PageViewTracker";
+import { InstitutionalNoticeModal } from "../components/layout/InstitutionalNoticeModal";
 import { brand } from "../data/brand";
 import { metadataBase } from "../lib/seo";
 import "./globals.css";
@@ -24,7 +25,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR">
       <body>
-        {children}
+        <Suspense fallback={null}><InstitutionalNoticeModal /></Suspense>
+        <div className="relative">{children}</div>
         <Suspense fallback={null}><Leads2B /></Suspense>
         <Suspense fallback={null}><PageViewTracker /></Suspense>
         {googleAnalyticsId && /^G-[A-Z0-9]+$/.test(googleAnalyticsId) && (

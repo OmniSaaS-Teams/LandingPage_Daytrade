@@ -1,0 +1,315 @@
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid #eadab6;
+  background: #fff8e8;
+  color: #513a13;
+  font-family: var(--display);
+  font-size: 0.875rem;
+}
+
+.banner button {
+  min-height: 2.75rem;
+  color: #141447;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(720px, calc(100% - 32px));
+  max-width: 720px;
+  max-height: min(900px, calc(100dvh - 48px));
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #ffffff26;
+  border-radius: 20px;
+  background: #fff;
+  color: #273143;
+  box-shadow: 0 30px 100px #0005;
+  font-family: var(--display);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.dialog::backdrop {
+  background: #040819a6;
+  backdrop-filter: blur(3px);
+}
+
+:global(html):has(.dialog[open]),
+:global(body):has(.dialog[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.body,
+.actions {
+  padding-inline: 32px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 19px 28px;
+  background: #08083d;
+  color: #fff;
+}
+
+.brand {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.eyebrow {
+  margin-inline-start: auto;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.attention {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #fff8e8;
+  color: #925b07;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.heading h2 {
+  color: #10113d;
+  font-size: 27px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  outline: none;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.close:hover {
+  background: #ffffff16;
+}
+
+.body {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-height: 0;
+  padding-block: 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.summary,
+.documentation,
+.payments {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.documentation h3,
+.payments h3,
+.signature {
+  color: #10113d;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.account {
+  border: 1px solid #e3c788;
+  border-radius: 0.625rem;
+  background: #fff8e8;
+}
+
+.account summary {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem 0.875rem;
+  color: #61420c;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.account summary::-webkit-details-marker {
+  display: none;
+}
+
+.accountLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.accountLabel svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 1.5rem;
+  color: #08083d;
+}
+
+.account summary::after {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: 0 0 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  content: "";
+}
+
+.account[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.accountContent {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.125rem 0.875rem 0.875rem;
+}
+
+.accountContent ul {
+  display: grid;
+  gap: 0.25rem;
+  list-style: none;
+}
+
+.accountContent li {
+  position: relative;
+  padding-inline-start: 1.5rem;
+}
+
+.accountContent li::before,
+.accountContent li::after {
+  position: absolute;
+  content: "";
+}
+
+.accountContent li::before {
+  inset-block-start: 0.28em;
+  inset-inline-start: 0;
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 0.23em;
+  background: #56880c;
+}
+
+.accountContent li::after {
+  inset-block-start: 0.47em;
+  inset-inline-start: 0.38em;
+  width: 0.29em;
+  height: 0.52em;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(45deg);
+}
+
+.payments {
+  padding: 18px 20px;
+  border-left: 3px solid #d6a337;
+  border-radius: 0 10px 10px 0;
+  background: #fff8e8;
+}
+
+.dialog a {
+  color: #253b73;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 18px;
+  border-top: 1px solid #e7e9ef;
+  background: #fafbfc;
+}
+
+.actions a {
+  font-size: 12px;
+}
+
+.actions button {
+  min-width: 130px;
+  min-height: 46px;
+  padding: 12px 26px;
+  border-radius: 9px;
+  background: #08083d;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.actions button:hover {
+  background: #21216a;
+}
+
+.dialog :is(a, button, summary):focus-visible,
+.banner button:focus-visible {
+  outline: 3px solid #8eae23;
+  outline-offset: 3px;
+}
+
+@media (max-width: 35rem) {
+  .dialog {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+    border-radius: 16px;
+  }
+
+  .header { gap: 10px; padding: 14px 16px; }
+  .eyebrow { font-size: 9px; letter-spacing: 0.07em; }
+  .close { flex-basis: 36px; height: 36px; }
+  .body { padding: 22px 20px; }
+  .heading { gap: 12px; }
+  .heading h2 { font-size: 23px; }
+  .attention { flex-basis: 38px; height: 38px; border-radius: 11px; }
+  .payments { padding: 15px; }
+  .actions { gap: 12px; padding: 14px 20px; }
+  .actions a { font-size: 11px; }
+  .actions button { min-width: auto; padding-inline: 18px; }
+}

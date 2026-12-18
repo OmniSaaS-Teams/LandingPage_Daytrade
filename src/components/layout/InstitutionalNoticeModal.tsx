@@ -1,23 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Fragment, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { institutionalNotice as notice } from "../../data/institutional-notice";
 import styles from "./InstitutionalNoticeModal.module.css";
-
-const accountIconPaths = {
-  person: "M17 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM3 22a9 9 0 0 1 18 0Z",
-  business: "M8 22V6l6-4 7 4v16ZM8 12H5a2 2 0 0 0-2 2v8h5M12 9h5m-5 4h5m-5 4h5",
-  escrow: "m2 8 10-6 10 6-10 6Zm0 4 10 6 10-6M2 16l10 6 10-6",
-};
-
-function linkGovBr(text: string) {
-  return text.split(/(gov\.br)/).map((part, index) => (
-    <Fragment key={index}>
-      {part === "gov.br" ? <a href="https://www.gov.br/" target="_blank" rel="noopener noreferrer">{part}</a> : part}
-    </Fragment>
-  ));
-}
 
 export function InstitutionalNoticeModal() {
   const pathname = usePathname();
@@ -78,45 +64,30 @@ export function InstitutionalNoticeModal() {
         <div ref={bodyRef} className={styles.body}>
           <div className={styles.heading}>
             <span className={styles.attention} aria-hidden="true">!</span>
-            <h2 id={titleId} tabIndex={-1} ref={titleRef}>{notice.title}</h2>
+            <div>
+              <h2 id={titleId} tabIndex={-1} ref={titleRef}>{notice.title}</h2>
+              <p><strong>{notice.subtitle}</strong></p>
+            </div>
           </div>
           <div id={summaryId} className={styles.summary}>
-            {notice.summary.map((paragraph) => <p key={paragraph}>{linkGovBr(paragraph)}</p>)}
+            {notice.summary.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
 
-          <div className={styles.documentation}>
-            <h3>{notice.documentationHeading}</h3>
-            {notice.accounts.map((account) => (
-              <details key={account.title} className={styles.account}>
-                <summary>
-                  <span className={styles.accountLabel}>
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      <path d={accountIconPaths[account.icon]} />
-                    </svg>
-                    <span>{account.title}</span>
-                  </span>
-                </summary>
-                <div className={styles.accountContent}>
-                  {account.introduction && <p>{account.introduction}</p>}
-                  <ul role="list">
-                    {account.documents.map((item) => <li key={item}>{linkGovBr(item)}</li>)}
-                  </ul>
-                </div>
-              </details>
+          <ul className={styles.topics} role="list">
+            {notice.topics.map((topic) => (
+              <li key={topic.title}><strong>{topic.title}:</strong> {topic.text}</li>
             ))}
-            <p>{linkGovBr(notice.documentInstructions)}</p>
-          </div>
+          </ul>
 
-          <div className={styles.payments}>
-            <h3>{notice.payments.title}</h3>
-            <p>{notice.payments.instructions}</p>
-            <p>
-              {notice.payments.contactInstructions}{" "}
-              <a href={`mailto:${notice.payments.email}`}>{notice.payments.email}</a>.
-            </p>
-          </div>
+          <section className={styles.payments}>
+            <h3>{notice.nextSteps.title}</h3>
+            <p>{notice.nextSteps.text}</p>
+          </section>
 
-          <p className={styles.signature}>{notice.signature}</p>
+          <p>{notice.closing}</p>
+          <div className={styles.signature}>
+            {notice.signature.map((line) => <p key={line}>{line}</p>)}
+          </div>
         </div>
 
         <footer className={styles.actions}>

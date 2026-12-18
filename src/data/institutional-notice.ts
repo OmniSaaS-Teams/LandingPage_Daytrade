@@ -1,53 +1,35 @@
 export const institutionalNotice = {
-  title: "Comunicado BMP — Transferência de saldos",
+  title: "Comunicado para Clientes e Credores",
+  subtitle: "Atualização Importante: Pagamentos, Boletos e Cronograma de Liberação (BMP)",
   summary: [
-    "Se você tem saldo em uma conta BMP, preencha o formulário correspondente ao seu tipo de conta, assine eletronicamente pelo gov.br e envie o formulário com a documentação pelo e-mail indicado nas orientações de transferência.",
-    "Use como conta de origem a conta BMP onde estão os recursos. A conta de destino deve ter a mesma titularidade da conta BMP. Se você tem uma Conta Movimento e uma Conta Escrow, preencha um formulário para cada conta.",
+    "Prezados clientes e parceiros,",
+    "Estivemos reunidos em 16/12 com o liquidante responsável pela BMP (Dr. José Eduardo Victoria) para alinhar os procedimentos operacionais e garantir total segurança aos recursos de nossos clientes e credores.",
+    "Compartilhamos abaixo os pontos principais e como cada operação está sendo tratada:",
   ],
-  documentationHeading: "Documentação por tipo de conta",
-  accounts: [
+  topics: [
     {
-      title: "Pessoa física",
-      icon: "person" as const,
-      documents: [
-        "CPF.",
-        "RG ou CNH.",
-        "Formulário de transferência preenchido e assinado eletronicamente pelo gov.br.",
-      ],
+      title: "Segurança dos Recursos e Prazo",
+      text: "O liquidante confirmou que a BMP possui liquidez financeira preservada para restituir os valores. Uma plataforma oficial para validação documental será lançada ainda este mês, com previsão de início das liberações financeiras em janeiro de 2027.",
     },
     {
-      title: "Pessoa jurídica — Conta Movimento",
-      icon: "business" as const,
-      documents: [
-        "Documentação da empresa com CNPJ.",
-        "Última alteração ou consolidação do contrato social, ou estatuto social e ata de eleição da diretoria.",
-        "Certidão Simplificada da Junta Comercial, emitida há até 90 dias.",
-        "Documentos dos representantes legais.",
-        "Procuração com firma reconhecida, quando aplicável.",
-        "Contrato da conta devidamente assinado.",
-      ],
+      title: "Boletos Pagos e TEDs",
+      text: "Todos os boletos já pagos e TEDs enviados estão sendo devidamente creditados e conciliados no extrato. Não haverá estorno aos pagadores; os valores serão liberados diretamente aos credores após a validação do lastro na plataforma.",
     },
     {
-      title: "Conta Escrow",
-      icon: "escrow" as const,
-      introduction: "Preencha o formulário específico da Conta Escrow e envie todos os documentos exigidos para a Conta Movimento, além dos seguintes comprovantes da operação e da origem dos valores:",
-      documents: [
-        "Documentos da estrutura da operação, como cessão de crédito ou garantia fiduciária.",
-        "Termos de cessão e calendário de pagamentos, quando aplicável.",
-        "Comprovante de pagamento da cessão, quando aplicável.",
-        "Comprovação da titularidade econômica dos recursos.",
-        "Extratos ou relatórios que demonstrem o fluxo da operação.",
-      ],
+      title: "Boletos a Vencer",
+      text: "Não haverá envio ativo de títulos para protesto por parte da liquidação. Contudo, caso algum boleto tenha sido emitido originalmente com instrução automática de protesto em cartório, o fluxo bancário padrão seguirá seu curso.",
+    },
+    {
+      title: "Contas Escrow e Garantias",
+      text: "Será disponibilizado em breve um formulário específico para contas escrow com campo dedicado à identificação do credor. Além disso, já estão em andamento tratativas junto à B3 para viabilizar a baixa de gravames de veículos (SNG), enquanto liberações de registros de imóveis serão atendidas caso a caso.",
     },
   ],
-  documentInstructions: "Envie a documentação completa e legível, com as assinaturas eletrônicas feitas pelo gov.br.",
-  payments: {
-    title: "Pagamentos de operações do Grupo Daytrade e da DTI Digital",
-    instructions: "Para pagamentos relacionados a operações com os fundos do Grupo Daytrade e da DTI Digital, siga a orientação do comunicado vigente e evite usar o BMP.",
-    contactInstructions: "Se você já fez um pagamento pelo BMP, fale com a equipe de Cobrança pelo e-mail",
-    email: "diretoria@daytradeinvest.com.br",
+  nextSteps: {
+    title: "O que você precisa fazer agora?",
+    text: "Nossa equipe já está organizando toda a documentação comprobatória das operações para protocolar os pedidos assim que o portal abrir. Caso precise de alguma atualização específica sobre títulos a vencer ou baixa de garantias, entre em contato diretamente com nosso time de atendimento.",
   },
-  signature: "Diretoria do Grupo Daytrade",
+  closing: "Contamos com a parceria de sempre e seguimos acompanhando cada etapa de perto.",
+  signature: ["Atenciosamente,", "Diretoria — Daytrade Invest"],
   officialAct: {
     label: "Consultar ato oficial do Banco Central",
     href: "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Ato%20do%20Presidente&numero=1396",
